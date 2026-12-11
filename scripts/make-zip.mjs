@@ -29,6 +29,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
  execFileSync('cargo',['build','--release','--locked','--manifest-path','launcher/Cargo.toml'],{stdio:'inherit'});
  for(const path of ['out/make','out/portable-stage','out/launcher-payload'])await rm(path,{recursive:true,force:true});await mkdir('out/make',{recursive:true});
  const packageDir=resolve(`out/Open RotMG Single Player-${platform}-${arch}`),launcher=resolve('launcher/target/release/openrotmg-singleplayer'+(platform==='win32'?'.exe':''));
+ if(platform==='win32')assert(!/vcruntime|msvcp1/i.test((await readFile(launcher)).toString('latin1')),`${launcher} imports the Visual C++ runtime DLL; it must link the CRT statically`);
  await portableZip({packageDir,launcher,readme:resolve('launcher/README.txt'),stage:resolve('out/portable-stage'),zip:resolve(`out/make/openrotmg-singleplayer-${version}-${platform}-${arch}.zip`)});
  await launcherBundle({packageDir,launcher,stage:resolve('out/launcher-payload'),output:resolve('out/make'),version,target:`${platform}-${arch}`,source:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()});
 }
