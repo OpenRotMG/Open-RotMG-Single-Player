@@ -1,0 +1,3 @@
+# Players without the Visual C++ Redistributable cannot start a launcher that imports VCRUNTIME140.dll.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
