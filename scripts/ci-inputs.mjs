@@ -21,6 +21,6 @@ run(process.platform==='win32'?'python':'python3',['scripts/run.py','--prepare-o
 const serverBinarySha256=sha256(await readFile(serverBinary)),serverBuildReceipt=join(root,'server-artifact.json');
 await writeFile(serverBuildReceipt,JSON.stringify({head:execFileSync('git',['rev-parse','HEAD'],{cwd:serverSource,encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain','--untracked-files=no'],{cwd:serverSource,encoding:'utf8'}).trim()!=='',sha256:serverBinarySha256,command:serverBuildCommand,platform:process.platform,arch:process.arch,rustc:execFileSync('rustc',['--version'],{cwd:serverSource,encoding:'utf8'}).trim()},null,2));
 const inputs=join(root,'build-inputs.json');
-await writeFile(inputs,JSON.stringify({serverSource,clientSource,preparedClient:clientSource,serverBinary,serverBinarySha256,serverBuildReceipt,platform:process.platform,arch:process.arch},null,2));
+await writeFile(inputs,JSON.stringify({serverSource,clientSource,preparedClient:join(clientSource,'web'),serverBinary,serverBinarySha256,serverBuildReceipt,platform:process.platform,arch:process.arch},null,2));
 await writeFile(process.env.GITHUB_ENV,`OPENROTMG_BUILD_INPUTS=${inputs}\n`,{flag:'a'});
 console.log(inputs);
