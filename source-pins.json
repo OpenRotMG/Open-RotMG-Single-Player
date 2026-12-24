@@ -1,10 +1,10 @@
 {
   "server": {
     "repository": "https://github.com/dginovker/Open-RotMG-Server",
-    "commit": "40a034b5921385ffa93778664755aa0f4c248bca",
+    "commit": "75df9a651018dcd709ba108a3622e97432874b53",
     "dataSha256": "9008b2a0ca759178d56db920591984e3d16e7eee42c98341df8aee634af559ff",
     "upstream": "https://github.com/OpenRotMG/Open-RotMG-Server",
-    "commitCount": 2846
+    "commitCount": 2847
   },
   "client": {
     "repository": "https://github.com/dginovker/Open-RotMG-Client",
