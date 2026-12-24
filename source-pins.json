@@ -1,22 +1,22 @@
 {
   "server": {
     "repository": "https://github.com/dginovker/Open-RotMG-Server",
-    "commit": "d67e8fa3022f653aad8cb8c9ee5ebd20d7425ffe",
-    "dataSha256": "e977c963746e287e861b36a060b2deab60f908113c1f950029c5a356940f9de9",
+    "commit": "40a034b5921385ffa93778664755aa0f4c248bca",
+    "dataSha256": "9008b2a0ca759178d56db920591984e3d16e7eee42c98341df8aee634af559ff",
     "upstream": "https://github.com/OpenRotMG/Open-RotMG-Server",
-    "commitCount": 2627
+    "commitCount": 2846
   },
   "client": {
     "repository": "https://github.com/dginovker/Open-RotMG-Client",
-    "commit": "a8fb8fa31335d0ad3e69c85c63f0094deceecca6",
-    "preparedSha256": "486c0bb640d3d398a443b598661dc1e5ad6ffe630159b8587258dee1aa6bbb71",
+    "commit": "c67717d71a2dce4ffad404bcd2310902df3b08bf",
+    "preparedSha256": "0ba1c374a4d1197b44bd844d4d028e1bfe3328cab7a9c9d64a70360e3b457298",
     "upstream": "https://github.com/OpenRotMG/Open-RotMG-Client",
-    "commitCount": 88
+    "commitCount": 118
   },
   "ruffle": {
-    "version": "0.7.1-openrotmg.16",
+    "version": "0.7.1-openrotmg.21",
     "sourceCommit": "89a7049965f3090e706265670df309a5128233ac",
-    "bundleSha256": "579236cd5a97edd3ee82c82e7e6c96976178bdc8941bfb2a64b6693f05160435"
+    "bundleSha256": "c271c05e1d27f71f2a5923b0de9da71be614a1fb0f45a669c1e908b24d77eac0"
   },
   "serverMinLauncher": "1.0.5"
 }
