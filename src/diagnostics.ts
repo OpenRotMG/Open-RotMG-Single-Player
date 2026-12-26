@@ -96,11 +96,14 @@ export function redact(text: string) {
   return text.replaceAll(os.homedir(), '~').replace(/[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}/gi, '<email>');
 }
 
-export function report(identity: Record<string, unknown>, problem: Problem | undefined, journal: Journal, serverLines: string[]) {
+export type UpdateStall = {gapMs: number; at: number};
+
+export function report(identity: Record<string, unknown>, problem: Problem | undefined, journal: Journal, serverLines: string[], stall?: UpdateStall) {
   return redact([
     `OpenRotMG Singleplayer report · ${new Date().toISOString()}`,
     ...Object.entries(identity).map(([key, value]) => `${key}: ${value}`),
     '', problem ? `Problem: ${problem.title}\n  ${problem.said}\n  Next: ${problem.next}\n  Step: ${problem.step}` : 'Problem: none shown',
+    ...(stall ? [`Largest server update send gap (latest server run, any player): ${stall.gapMs} ms at ${new Date(stall.at).toISOString()}`] : []),
     '', 'Recent events:', ...journal.recent(60).map(line => '  ' + line),
     '', 'Server log:', ...serverLines.slice(-40).map(line => '  ' + line),
   ].join('\n'));

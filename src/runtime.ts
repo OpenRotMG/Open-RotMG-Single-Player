@@ -9,7 +9,7 @@ import { constants } from 'node:fs';
 import { join, resolve, win32 } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import {LocalSettings} from './settings';
-import {launchFailure} from './diagnostics';
+import {launchFailure, type UpdateStall} from './diagnostics';
 
 export type Status = 'stopped' | 'starting' | 'ready' | 'stopping' | 'failed';
 export type View = { clientURL?: string; status: Status; message: string; logs: string[]; pid?: number; origin: string; diagnostics: string; operation?: string; closing: boolean; botsEnabled:boolean };
@@ -45,6 +45,7 @@ export class Runtime extends EventEmitter {
   private lastServerError?: string;
   private lastServerLine?: string;
   failure?: Error;
+  peakUpdateStall?: UpdateStall;
   readonly origin = `http://127.0.0.1:${PORT}`;
   readonly diagnostics: string;
   private settings:LocalSettings;
@@ -65,6 +66,22 @@ export class Runtime extends EventEmitter {
     this.lines.push(text.slice(0, 2000));
     this.lines = this.lines.slice(-MAX_LOG);
     this.emit('change', this.view());
+  }
+  private serverLine(raw: string) {
+    try {
+      const entry = JSON.parse(raw), fields = entry.fields;
+      if (fields?.message === 'game frontdoor listening') this.listenerSeen = true;
+      if (entry.target === 'lag' && fields?.message === 'player update stall') {
+        const gapMs = fields.gap_ms, at = Date.parse(entry.timestamp);
+        if (Number.isFinite(gapMs) && gapMs > 0 && Number.isFinite(at) && (!this.peakUpdateStall || gapMs > this.peakUpdateStall.gapMs)) {
+          this.peakUpdateStall = {gapMs, at};
+        }
+      }
+      this.lastServerLine = String(fields?.message ?? raw).slice(0, 300);
+      if (/^(ERROR|WARN)$/.test(entry.level ?? '')) this.lastServerError = this.lastServerLine;
+      const details = fields ? Object.entries(fields).filter(([key, value]) => key !== 'message' && ['string', 'number', 'boolean'].includes(typeof value) && String(value).length <= 160).map(([key, value]) => `${key}=${value}`).join(' ') : '';
+      this.line(`${entry.level ?? 'server'}: ${fields?.message ?? raw}${details ? ' · ' + details : ''}`);
+    } catch { this.lastServerLine = raw.slice(0, 300); if (/panicked|error/i.test(raw)) this.lastServerError = this.lastServerLine; this.line(raw); }
   }
   reportUpdate(message:string,area='updates'){const line=new Date().toISOString()+` [${area}] `+message;this.line(line);console.info(line);}
   reportProblem(error:unknown){console.error(error);this.line(error instanceof Error?error.stack??error.message:String(error));}
@@ -129,6 +146,7 @@ export class Runtime extends EventEmitter {
       await log.close();
       throw await launchFailure(binary, error, expected);
     }
+    this.peakUpdateStall = undefined;
     this.emit('event', 'server spawned', {pid: child.pid, server: this.resources});
     this.child = child;
     this.closed = new Promise((ok) => {
@@ -158,14 +176,7 @@ export class Runtime extends EventEmitter {
         partial += decoder.write(bytes.subarray(0, bytesRead));
         while (partial.includes('\n')) {
           const index = partial.indexOf('\n'), raw = partial.slice(0, index); partial = partial.slice(index + 1);
-          try {
-            const entry = JSON.parse(raw), fields = entry.fields;
-            if (fields?.message === 'game frontdoor listening') this.listenerSeen = true;
-            this.lastServerLine = String(fields?.message ?? raw).slice(0, 300);
-            if (/^(ERROR|WARN)$/.test(entry.level ?? '')) this.lastServerError = this.lastServerLine;
-            const details = fields ? Object.entries(fields).filter(([key, value]) => key !== 'message' && ['string', 'number', 'boolean'].includes(typeof value) && String(value).length <= 160).map(([key, value]) => `${key}=${value}`).join(' ') : '';
-            this.line(`${entry.level ?? 'server'}: ${fields?.message ?? raw}${details ? ' · ' + details : ''}`);
-          } catch { this.lastServerLine = raw.slice(0, 300); if (/panicked|error/i.test(raw)) this.lastServerError = this.lastServerLine; this.line(raw); }
+          this.serverLine(raw);
         }
         if (partial.length > 8192) { this.line(partial.slice(0, 8192)); partial = ''; }
       }
