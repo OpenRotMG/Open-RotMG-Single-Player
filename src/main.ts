@@ -124,7 +124,7 @@ else {
         }
       })();
     });
-    checked('report:copy',()=>clipboard.writeText(report(about,lastProblem,journal,runtime.view().logs)));
+    checked('report:copy',()=>clipboard.writeText(report(about,lastProblem,journal,runtime.view().logs,runtime.peakUpdateStall)));
     checked('window:minimize', () => window!.minimize());
     checked('window:maximize', () => { if(window!.isMaximized())window!.unmaximize();else window!.maximize(); });
     checked('window:close', () => window!.close());
